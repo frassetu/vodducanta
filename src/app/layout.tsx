@@ -4,14 +4,14 @@ import { SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Vogliu Cantà ! – Paroddi di Canzoni Corsi',
+  title: 'Voddu Cantà ! – Paroddi di Canzoni Corsi',
   description: 'Paroles de chansons corses (paroddi di canzoni corsi) : I Muvrini, A Filetta, Chjami Aghjalesi, Canta U Populu Corsu… Cherchez par titre, artiste ou album.',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'Vogliu Cantà ! – Paroddi di Canzoni Corsi',
+    title: 'Voddu Cantà ! – Paroddi di Canzoni Corsi',
     description: 'Paroles de chansons corses : cherchez par titre, artiste ou album.',
     url: '/',
-    siteName: 'Vogliu Cantà !',
+    siteName: 'Voddu Cantà !',
     locale: 'fr_FR',
     type: 'website',
     images: ['/icon-512.png'],
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black',
-    title: 'Vogliu Cantà !',
+    title: 'Voddu Cantà !',
   },
   icons: {
     icon: '/icon-192.png',

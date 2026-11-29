@@ -83,7 +83,7 @@ export default function ProfileTab({ isAdmin, onOpenAdmin, user, authLoading, on
           </button>
           {aboutOpen && (
             <p className="px-4 pb-2 text-text-muted text-sm leading-relaxed">
-              Vogliu Cantà hè una appiicazioni di paroddi di i canzoni corsi.
+              Voddu Cantà hè una appiicazioni di paroddi di i canzoni corsi.
               Ogni visitori pò fighjulà è metta in favuritu i so canzoni favuriti.
             </p>
           )}

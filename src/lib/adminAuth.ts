@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { createHmac, timingSafeEqual } from 'crypto'
 
-export const ADMIN_COOKIE = 'vogliucanta_admin'
+export const ADMIN_COOKIE = 'vodducanta_admin'
 // Durée de la session admin : 30 jours (le cookie et le jeton expirent ensemble).
 export const ADMIN_SESSION_SECONDS = 60 * 60 * 24 * 30
 

@@ -57,7 +57,7 @@ export default function App() {
   })
 
   useEffect(() => {
-    const saved = localStorage.getItem('vogliucanta_favorites')
+    const saved = localStorage.getItem('vodducanta_favorites')
     if (saved) setFavorites(JSON.parse(saved))
   }, [])
 
@@ -106,7 +106,7 @@ export default function App() {
     const adding = !favorites.includes(id)
     setFavorites(prev => {
       const next = prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
-      localStorage.setItem('vogliucanta_favorites', JSON.stringify(next))
+      localStorage.setItem('vodducanta_favorites', JSON.stringify(next))
       return next
     })
     if (isAdmin) {
@@ -117,13 +117,13 @@ export default function App() {
       }).catch(() => {})
     } else if (user) {
       syncFavorite(user.id, id, adding)
-    } else if (adding && !authLoading && !localStorage.getItem('vogliucanta_login_hint')) {
+    } else if (adding && !authLoading && !localStorage.getItem('vodducanta_login_hint')) {
       setShowLoginHint(true) // une seule fois : voir dismissLoginHint
     }
   }
 
   const dismissLoginHint = () => {
-    localStorage.setItem('vogliucanta_login_hint', '1')
+    localStorage.setItem('vodducanta_login_hint', '1')
     setShowLoginHint(false)
   }
 
@@ -136,10 +136,10 @@ export default function App() {
       if (error || cancelled) return
       const remote = (data ?? []).map(r => Number(r.song_id))
       let local: number[] = []
-      try { local = JSON.parse(localStorage.getItem('vogliucanta_favorites') || '[]') } catch {}
+      try { local = JSON.parse(localStorage.getItem('vodducanta_favorites') || '[]') } catch {}
       const merged = Array.from(new Set([...remote, ...local]))
       setFavorites(merged)
-      localStorage.setItem('vogliucanta_favorites', JSON.stringify(merged))
+      localStorage.setItem('vodducanta_favorites', JSON.stringify(merged))
       const missing = merged.filter(id => !remote.includes(id))
       if (missing.length > 0) {
         const { error: upErr } = await supabase
@@ -162,10 +162,10 @@ export default function App() {
         if (!r.ok || cancelled) return
         const remote: number[] = await r.json()
         let local: number[] = []
-        try { local = JSON.parse(localStorage.getItem('vogliucanta_favorites') || '[]') } catch {}
+        try { local = JSON.parse(localStorage.getItem('vodducanta_favorites') || '[]') } catch {}
         const merged = Array.from(new Set([...remote, ...local]))
         setFavorites(merged)
-        localStorage.setItem('vogliucanta_favorites', JSON.stringify(merged))
+        localStorage.setItem('vodducanta_favorites', JSON.stringify(merged))
         const missing = merged.filter(id => !remote.includes(id))
         if (missing.length > 0) {
           await fetch('/api/admin/favorites', {
@@ -184,7 +184,7 @@ export default function App() {
   const handleSignOut = async () => {
     await supabase.auth.signOut()
     setFavorites([])
-    localStorage.removeItem('vogliucanta_favorites')
+    localStorage.removeItem('vodducanta_favorites')
   }
 
   const handleSelectSong = (song: Song, playlist?: Song[], highlightQuery?: string) => {
@@ -319,7 +319,7 @@ export default function App() {
             setIsAdmin(false)
             // Comme pour un visiteur : les favoris appartiennent à l'admin, on les retire de l'appareil.
             setFavorites([])
-            localStorage.removeItem('vogliucanta_favorites')
+            localStorage.removeItem('vodducanta_favorites')
           }}
         />
       </div>

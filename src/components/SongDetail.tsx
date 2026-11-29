@@ -132,7 +132,7 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
     const title = `${song.titre} – ${song.artiste}`
     try {
       if (navigator.share) {
-        await navigator.share({ title, text: `${title} · Vogliu Cantà`, url })
+        await navigator.share({ title, text: `${title} · Voddu Cantà`, url })
         return
       }
     } catch (e) {

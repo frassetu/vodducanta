@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     `Paroles de « ${song.titre} » de ${song.artiste}` +
     (song.album ? `, album ${song.album}` : '') +
     (song.annee ? ` (${song.annee})` : '') +
-    '. Chanson corse sur Vogliu Cantà.'
+    '. Chanson corse sur Voddu Cantà.'
   const url = `/chanson/${songSlug(song)}`
   return {
     title,
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     alternates: { canonical: url },
     // Une page sans paroles n'a rien à offrir à Google : on ne l'indexe pas.
     robots: { index: hasLyrics(song), follow: true },
-    openGraph: { title, description, url, type: 'article', siteName: 'Vogliu Cantà !', locale: 'fr_FR' },
+    openGraph: { title, description, url, type: 'article', siteName: 'Voddu Cantà !', locale: 'fr_FR' },
   }
 }
 
@@ -77,7 +77,7 @@ export default async function SongPage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <a href="/" className="text-sm text-accent">← Vogliu Cantà !</a>
+      <a href="/" className="text-sm text-accent">← Voddu Cantà !</a>
 
       <h1 className="font-display font-bold text-2xl mt-4">{song.titre}</h1>
       <p className="text-text-muted mt-1">

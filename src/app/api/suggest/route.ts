@@ -92,9 +92,9 @@ export async function POST(req: NextRequest) {
   let message: string
 
   if (!isCorrection) {
-    subject = `Vogliu Cantà – nova pruposta : ${f.artiste} – ${f.titre}`
+    subject = `Voddu Cantà – nova pruposta : ${f.artiste} – ${f.titre}`
     message = [
-      "Nova pruposta di paroddi ricivutu via l’apiicazioni Vogliu Cantà.",
+      "Nova pruposta di paroddi ricivutu via l’apiicazioni Voddu Cantà.",
       '',
       `Artiste : ${f.artiste}`,
       `Album : ${f.album || '(non précisé)'}`,
@@ -143,9 +143,9 @@ export async function POST(req: NextRequest) {
       .map(k => `- ${labels[k]} : « ${before[k] || '(vide)'} » → « ${f[k] || '(vide)'} »`)
     if (changed.includes('paroles')) lines.push('- Paroddi : scambiati (voir plus bas)')
 
-    subject = `Vogliu Cantà – nova currizioni : ${before.artiste} – ${before.titre} (n°${id})`
+    subject = `Voddu Cantà – nova currizioni : ${before.artiste} – ${before.titre} (n°${id})`
     message = [
-      "Nova currizioni via l’apiicazioni Vogliu Cantà.",
+      "Nova currizioni via l’apiicazioni Voddu Cantà.",
       '',
       `Chanson : ${before.artiste} – ${before.titre} (id ${id})`,
       '',
