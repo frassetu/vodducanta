@@ -148,7 +148,16 @@ export async function POST(req: NextRequest) {
 
   if (action === 'upsert') {
     const hasLyrics = !!(fields.paroles && String(fields.paroles).trim())
-    const insertFields = { ...fields, paroles_updated_at: hasLyrics ? new Date().toISOString() : null }
+    // « Récents » = paroles AJOUTÉES. La date n'est posée que si la chanson n'avait pas de paroles
+    // avant ; modifier des paroles déjà présentes ne touche pas à la date.
+    const { data: existing } = await supabase
+      .from('chansons').select('paroles')
+      .eq('artiste', fields.artiste).eq('titre', fields.titre).eq('album', fields.album ?? '')
+      .maybeSingle()
+    const hadLyrics = !!(existing?.paroles && String(existing.paroles).trim())
+    const insertFields: any = { ...fields }
+    if (!hasLyrics) insertFields.paroles_updated_at = null
+    else if (!hadLyrics) insertFields.paroles_updated_at = new Date().toISOString()
     const { data, error } = await supabase.from('chansons').upsert(insertFields, { onConflict: 'artiste,titre,album' }).select().single()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     if (data) waitUntil(pushUpsertToSheet(data as any))
@@ -156,16 +165,15 @@ export async function POST(req: NextRequest) {
   }
 
   if (action === 'update') {
-    // On ne touche à paroles_updated_at que si le contenu des paroles a
-    // réellement changé (pas juste l'année ou l'album) — sinon "Récents"
-    // se remplirait de chansons dont on n'a modifié qu'un détail annexe.
+    // paroles_updated_at = date d'AJOUT des paroles (c'est elle qui alimente « Récents »).
+    // Elle est posée quand une chanson sans paroles en reçoit, effacée si on les supprime,
+    // et laissée intacte quand on corrige des paroles déjà présentes.
     const { data: existing } = await supabase.from('chansons').select('paroles').eq('id', id).single()
     const before = (existing?.paroles || '').trim()
     const after = (fields.paroles || '').trim()
     const updateFields: any = { ...fields }
-    if (before !== after) {
-      updateFields.paroles_updated_at = after ? new Date().toISOString() : null
-    }
+    if (!before && after) updateFields.paroles_updated_at = new Date().toISOString()
+    else if (before && !after) updateFields.paroles_updated_at = null
     const { error } = await supabase.from('chansons').update(updateFields).eq('id', id)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     waitUntil(pushUpsertToSheet({ id, ...updateFields } as any))
