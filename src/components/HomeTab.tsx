@@ -20,15 +20,19 @@ export default function HomeTab({ favorites, onSelectSong, onToggleFavorite, onG
   useEffect(() => {
     const load = async () => {
       // Premier chargement seulement : les rechargements suivants se font en silence.
-      const { data: recData } = await supabase
-        .from('chansons')
-        .select('*')
-        .not('paroles', 'is', null)
-        .neq('paroles', '')
-        .order('paroles_updated_at', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false })
-        .limit(20)
-      if (recData) setRecent(recData as Song[])
+      // Récents = paroles AJOUTÉES (date d'ajout des paroles, ou à défaut date de création de la chanson).
+      // On croise deux classements pour ne rater ni les chansons importées (sans date de paroles)
+      // ni celles dont on a ajouté les paroles plus tard.
+      const base = () => supabase.from('chansons').select('*').not('paroles', 'is', null).neq('paroles', '')
+      const [byLyrics, byCreated] = await Promise.all([
+        base().not('paroles_updated_at', 'is', null).order('paroles_updated_at', { ascending: false }).limit(40),
+        base().order('created_at', { ascending: false }).limit(40),
+      ])
+      const all = new Map<number, Song>()
+      for (const song of [...(byLyrics.data || []), ...(byCreated.data || [])] as Song[]) all.set(song.id, song)
+      const when = (x: Song) => new Date(x.paroles_updated_at || x.created_at).getTime()
+      const merged = Array.from(all.values()).sort((x, y) => when(y) - when(x)).slice(0, 20)
+      if (byLyrics.data || byCreated.data) setRecent(merged)
       setLoading(false)
     }
     load()
