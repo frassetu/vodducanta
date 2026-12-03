@@ -13,8 +13,8 @@ interface Props {
 
 export default function SongFlags({ instrumentale, verifiee, onChange }: Props) {
   return (
-    <div className="space-y-2">
-      <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card border border-border cursor-pointer">
+    <div className="grid grid-cols-2 gap-2">
+      <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-card border border-border cursor-pointer">
         <input
           type="checkbox"
           checked={instrumentale}
@@ -24,7 +24,7 @@ export default function SongFlags({ instrumentale, verifiee, onChange }: Props) 
         <span className="text-text text-sm flex items-center gap-2">Instrumentali <InstrumentalMark className="w-4 h-4" /></span>
       </label>
       {!instrumentale && (
-        <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card border border-border cursor-pointer">
+        <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-card border border-border cursor-pointer">
           <input
             type="checkbox"
             checked={verifiee}

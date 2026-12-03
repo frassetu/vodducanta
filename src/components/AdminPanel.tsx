@@ -832,6 +832,11 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
 
               {(editSong || tracks.length === 1) && (
                 <>
+                  <SongFlags
+                    instrumentale={form.instrumentale}
+                    verifiee={form.verifiee}
+                    onChange={(v) => setForm((f) => ({ ...f, ...v }))}
+                  />
                   {!form.instrumentale && (
                     <div>
                       <label className="text-text-muted text-xs mb-1.5 block">Paroles</label>
@@ -840,11 +845,6 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
                         className="w-full px-4 py-3 rounded-xl bg-card border border-border text-text text-sm outline-none placeholder:text-muted focus:border-accent transition-colors resize-none" />
                     </div>
                   )}
-                  <SongFlags
-                    instrumentale={form.instrumentale}
-                    verifiee={form.verifiee}
-                    onChange={(v) => setForm((f) => ({ ...f, ...v }))}
-                  />
                 </>
               )}
             </div>

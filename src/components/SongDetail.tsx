@@ -374,6 +374,11 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
                       />
                     </div>
                   ))}
+                  <SongFlags
+                    instrumentale={editForm.instrumentale}
+                    verifiee={editForm.verifiee}
+                    onChange={(v) => setEditForm(f => ({ ...f, ...v }))}
+                  />
                   {!editForm.instrumentale && (
                     <div>
                       <label className="text-text-muted text-xs mb-1 block">Paroddi</label>
@@ -385,11 +390,6 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
                       />
                     </div>
                   )}
-                  <SongFlags
-                    instrumentale={editForm.instrumentale}
-                    verifiee={editForm.verifiee}
-                    onChange={(v) => setEditForm(f => ({ ...f, ...v }))}
-                  />
                 </div>
                 {saveError && <p className="text-red-400 text-sm">{saveError}</p>}
                 <button
