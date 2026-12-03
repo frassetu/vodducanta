@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Plus, Pencil, Trash2, Upload, Search, ChevronLeft, Eye, EyeOff, LogOut, CheckCircle, AlertCircle, Loader, X, Download, Music2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, Upload, Search, ChevronLeft, Eye, EyeOff, LogOut, CheckCircle, AlertCircle, Loader, X, Download, Music2, Menu, BarChart3 } from 'lucide-react'
 import { supabase, Song } from '@/lib/supabase'
 import { sanitizeSearch } from '@/lib/format'
 import { invalidateSongs, getAllSongs } from '@/lib/songs'
@@ -17,7 +17,7 @@ interface Props {
   onClose: () => void
 }
 
-type AdminTab = 'missing' | 'browse' | 'add' | 'import'
+type AdminTab = 'stats' | 'missing' | 'browse' | 'add' | 'import'
 type MissingView = 'artists' | 'albums' | 'songs'
 
 interface MissingSong {
@@ -44,7 +44,9 @@ type ImportStatus =
 const emptyForm = { artiste: '', album: '', numero: '', titre: '', annee: '', paroles: '', instrumentale: false, verifiee: false }
 
 export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Props) {
-  const [tab, setTab] = useState<AdminTab>('missing')
+  const [tab, setTab] = useState<AdminTab>('add')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [bulkRows, setBulkRows] = useState('5')
   const [missingView, setMissingView] = useState<MissingView>('artists')
   const missingLetterRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const [missingSongs, setMissingSongs] = useState<MissingSong[]>([])
@@ -64,7 +66,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [importStatus, setImportStatus] = useState<ImportStatus>({ state: 'idle' })
-  const [stats, setStats] = useState({ total: 0, withLyrics: 0, artists: 0 })
+  const [stats, setStats] = useState({ total: 0, withLyrics: 0, artists: 0, verified: 0, instrumental: 0 })
   const [artistSuggestions, setArtistSuggestions] = useState<string[]>([])
   const [albumSuggestions, setAlbumSuggestions] = useState<string[]>([])
   const [showArtistSug, setShowArtistSug] = useState(false)
@@ -140,7 +142,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
     const res = await fetch('/api/admin?action=stats')
     if (res.ok) {
       const d = await res.json()
-      setStats({ total: d.total || 0, withLyrics: d.withLyrics || 0, artists: d.artists || 0 })
+      setStats({ total: d.total || 0, withLyrics: d.withLyrics || 0, artists: d.artists || 0, verified: d.verified || 0, instrumental: d.instrumental || 0 })
     }
   }
 
@@ -295,6 +297,16 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
     }
   }
 
+  const goToTab = (t: AdminTab) => {
+    setMenuOpen(false)
+    setTab(t)
+    if (t !== 'add') resetForm()
+    if (t === 'import') setImportStatus({ state: 'idle' })
+    if (t === 'stats') loadStats()
+    if (t === 'missing') { setMissingView('artists'); setMissingSelectedArtist(null); setMissingSelectedAlbum(null) }
+    if (t === 'browse') { setSearch(''); setSelectedIds(new Set()); loadSongs('') }
+  }
+
   const handleLogout = async () => {
     await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {})
     onLogout()
@@ -315,6 +327,23 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
       const last = prev[prev.length - 1]
       const n = last.numero.trim() && !isNaN(parseInt(last.numero)) ? String(parseInt(last.numero) + 1) : ''
       return [...prev, { numero: n, titre: '' }]
+    })
+  }
+
+  // Ajoute N lignes d'un coup (numérotation à la suite de la dernière ligne si elle est numérotée).
+  const addTrackRows = (count: number) => {
+    const n = Math.max(1, Math.min(50, Math.floor(count) || 1))
+    setTracks(prev => {
+      const onlyEmpty = prev.length === 1 && !prev[0].titre.trim() && !prev[0].numero.trim()
+      const base = onlyEmpty ? [] : prev
+      const last = base[base.length - 1]
+      let next = last && last.numero.trim() && !isNaN(parseInt(last.numero)) ? parseInt(last.numero) + 1 : null
+      const added = Array.from({ length: n }, () => {
+        const row = { numero: next !== null ? String(next) : '', titre: '' }
+        if (next !== null) next++
+        return row
+      })
+      return [...base, ...added].slice(0, 100)
     })
   }
 
@@ -535,57 +564,95 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
     )
   }
 
+  const menuItems: { id: AdminTab | 'logout'; label: string; icon: JSX.Element }[] = [
+    { id: 'add', label: editSong ? 'Scambià' : 'Aghjunghja', icon: <Plus className="w-4 h-4" /> },
+    { id: 'stats', label: 'Statistichi', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'missing', label: 'Paroddi mancanti', icon: <AlertCircle className="w-4 h-4" /> },
+    { id: 'browse', label: 'Amministrà', icon: <Pencil className="w-4 h-4" /> },
+    { id: 'import', label: 'Impurtà', icon: <Upload className="w-4 h-4" /> },
+  ]
+  const tabTitle = tab === 'stats' ? 'Statistichi' : tab === 'missing' ? 'Paroddi mancanti' : tab === 'browse' ? 'Amministrà' : tab === 'import' ? 'Impurtà' : (editSong ? 'Scambià' : 'Aghjunghja')
+
   return (
     <div className="min-h-screen bg-bg flex flex-col max-w-lg mx-auto">
-      <TopBar />
-      <div className="flex items-center justify-between px-4 pt-[68px] pb-3 border-b border-border">
-        <div className="flex items-center gap-3">
-          <button onClick={onClose} className="w-8 h-8 rounded-xl bg-card flex items-center justify-center">
-            <X className="w-4 h-4 text-text" />
+      <TopBar
+        right={
+          <button onClick={() => setMenuOpen(o => !o)} aria-label="Menu"
+            className="w-10 h-10 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
+            {menuOpen ? <X className="w-5 h-5 text-text" /> : <Menu className="w-5 h-5 text-text" />}
           </button>
-          <h1 className="font-display font-bold text-lg text-text">Amministrazioni</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleExportCSV}
-            disabled={exporting}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 text-accent text-xs font-medium"
-          >
-            {exporting ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-            Spurtà Excel
-          </button>
-          <button onClick={handleLogout} className="flex items-center gap-1.5 text-muted text-sm">
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex gap-3 px-4 py-3 border-b border-border">
-        {[
-          { label: 'Canzoni', value: stats.total },
-          { label: 'Cù paroddi', value: stats.withLyrics, sub: stats.total ? `${Math.round((stats.withLyrics / stats.total) * 100)}%` : undefined },
-          { label: 'Artisti', value: stats.artists },
-        ].map((s) => (
-          <div key={s.label} className="flex-1 bg-card rounded-xl p-2.5 text-center">
-            <p className="font-display font-bold text-accent text-lg">
-              {s.value}
-              {s.sub && <span className="text-muted text-xs font-normal ml-1">({s.sub})</span>}
-            </p>
-            <p className="text-muted text-xs">{s.label}</p>
+        }
+      />
+      {menuOpen && (
+        <>
+          <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
+          <div className="fixed top-[56px] right-4 z-50 w-56 rounded-2xl bg-card border border-border shadow-xl p-1.5">
+            {menuItems.map((m) => (
+              <button key={m.id} onClick={() => goToTab(m.id as AdminTab)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition-colors ${tab === m.id ? 'bg-accent/15 text-accent font-medium' : 'text-text hover:bg-border'}`}>
+                {m.icon}
+                {m.label}
+              </button>
+            ))}
+            <div className="my-1 border-t border-border" />
+            <button onClick={() => { setMenuOpen(false); handleLogout() }}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left text-red-400 hover:bg-border transition-colors">
+              <LogOut className="w-4 h-4" />
+              Scunnettà si
+            </button>
           </div>
-        ))}
-      </div>
-
-      <div className="flex gap-2 px-4 py-3 border-b border-border overflow-x-auto">
-        {(['missing', 'browse', 'add', 'import'] as AdminTab[]).map((t) => (
-          <button key={t} onClick={() => { setTab(t); if (t !== 'add') resetForm(); if (t === 'import') setImportStatus({ state: 'idle' }); if (t === 'missing') { setMissingView('artists'); setMissingSelectedArtist(null); setMissingSelectedAlbum(null) }; if (t === 'browse') { setSearch(''); setSelectedIds(new Set()); loadSongs('') } }}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${tab === t ? 'bg-accent text-white' : 'bg-card text-text-muted'}`}>
-            {t === 'missing' ? 'Paroddi mancanti' : t === 'browse' ? 'Amministrà' : t === 'add' ? (editSong ? 'Scambià' : 'Aghjunghja') : 'Impurtà'}
-          </button>
-        ))}
+        </>
+      )}
+      <div className="flex items-center gap-3 px-4 pt-[68px] pb-3 border-b border-border">
+        <button onClick={onClose} className="w-8 h-8 rounded-xl bg-card flex items-center justify-center">
+          <X className="w-4 h-4 text-text" />
+        </button>
+        <h1 className="font-display font-bold text-lg text-text">{tabTitle}</h1>
       </div>
 
       <div className="flex-1 overflow-auto px-4 py-4">
+
+        {tab === 'stats' && (() => {
+          const missingCount = Math.max(0, stats.total - stats.withLyrics - stats.instrumental)
+          const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : 0)
+          const cards: { label: string; value: number; pct?: number; note?: string; color: string }[] = [
+            { label: 'Canzoni in tuttu', value: stats.total, color: 'bg-accent' },
+            { label: 'Cù paroddi', value: stats.withLyrics, pct: pct(stats.withLyrics, stats.total), color: 'bg-green-500' },
+            { label: 'Paroddi mancanti', value: missingCount, pct: pct(missingCount, stats.total), color: 'bg-red-400' },
+            { label: 'Paroddi verificati', value: stats.verified, pct: pct(stats.verified, stats.withLyrics), note: 'di i canzoni cù paroddi', color: 'bg-sky-500' },
+          ]
+          return (
+            <div className="space-y-3 pb-32">
+              {cards.map((c) => (
+                <div key={c.label} className="bg-card rounded-2xl p-4">
+                  <div className="flex items-end justify-between gap-3">
+                    <p className="text-text-muted text-sm">{c.label}</p>
+                    <p className="font-display font-bold text-text text-2xl leading-none">
+                      {c.value}
+                      {c.pct !== undefined && <span className="text-muted text-sm font-normal ml-2">{c.pct}%</span>}
+                    </p>
+                  </div>
+                  {c.pct !== undefined && (
+                    <div className="mt-3 h-1.5 rounded-full bg-border overflow-hidden">
+                      <div className={`h-full rounded-full ${c.color}`} style={{ width: `${Math.min(100, c.pct)}%` }} />
+                    </div>
+                  )}
+                  {c.note && <p className="text-muted text-xs mt-2">{c.note}</p>}
+                </div>
+              ))}
+              <div className="flex gap-3">
+                <div className="flex-1 bg-card rounded-2xl p-3 text-center">
+                  <p className="font-display font-bold text-text text-lg">{stats.instrumental}</p>
+                  <p className="text-muted text-xs">Instrumentali</p>
+                </div>
+                <div className="flex-1 bg-card rounded-2xl p-3 text-center">
+                  <p className="font-display font-bold text-text text-lg">{stats.artists}</p>
+                  <p className="text-muted text-xs">Artisti</p>
+                </div>
+              </div>
+            </div>
+          )
+        })()}
 
         {tab === 'missing' && (
           <div>
@@ -733,10 +800,12 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
         {tab === 'add' && (
           <div className="pb-32">
             <div className="flex items-center gap-3 mb-5">
-              <button onClick={() => { setTab('missing'); resetForm() }}
-                className="w-8 h-8 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
-                <ChevronLeft className="w-4 h-4 text-text" />
-              </button>
+              {editSong && (
+                <button onClick={() => { setTab('missing'); resetForm() }}
+                  className="w-8 h-8 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
+                  <ChevronLeft className="w-4 h-4 text-text" />
+                </button>
+              )}
               <h2 className="font-display font-semibold text-text">{editSong ? 'Scambià a canzona' : 'Nova canzona'}</h2>
             </div>
             <div className="space-y-3">
@@ -799,11 +868,24 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
                 </div>
               ) : (
                 <>
-                  <button onClick={addTrackRow}
-                    className="w-full py-2.5 rounded-xl border border-dashed border-border text-accent text-sm font-medium flex items-center justify-center gap-1.5">
-                    <Plus className="w-4 h-4" />
-                    Aghjunghja un'altra canzona
-                  </button>
+                  <div className="flex gap-2">
+                    <button onClick={addTrackRow}
+                      className="flex-1 py-2.5 rounded-xl border border-dashed border-border text-accent text-sm font-medium flex items-center justify-center gap-1.5">
+                      <Plus className="w-4 h-4" />
+                      Una canzona
+                    </button>
+                    <div className="flex items-stretch rounded-xl border border-dashed border-border overflow-hidden">
+                      <input type="number" inputMode="numeric" min={1} max={50} value={bulkRows}
+                        onChange={(e) => setBulkRows(e.target.value)}
+                        aria-label="Numaru di linii"
+                        className="w-12 bg-transparent text-center text-text text-sm outline-none" />
+                      <button onClick={() => addTrackRows(parseInt(bulkRows))}
+                        className="px-3 text-accent text-sm font-medium flex items-center gap-1 border-l border-dashed border-border">
+                        <Plus className="w-4 h-4" />
+                        linii
+                      </button>
+                    </div>
+                  </div>
                   {tracks.map((t, i) => (
                     <div key={i} className="flex gap-3 items-end">
                       <div className="w-20 flex-shrink-0">
@@ -958,6 +1040,11 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
 
         {tab === 'import' && (
           <div className="space-y-4 pb-32">
+            <button onClick={handleExportCSV} disabled={exporting}
+              className="w-full py-2.5 rounded-xl bg-accent/10 text-accent text-sm font-medium flex items-center justify-center gap-2">
+              {exporting ? <Loader className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              Spurtà Excel
+            </button>
             <div className="p-3 rounded-xl bg-card border border-border space-y-2">
               <p className="text-text-muted text-xs">Sè u Google Sheet ùn hè più aghjurnatu (pà asempiu, dopu à un arrori di cunfigurazioni passatu), forzeti una risincrunizazioni cumpleta di tutti i canzoni versu u Sheet.</p>
               <button onClick={handleForceSync} disabled={forceSyncing}

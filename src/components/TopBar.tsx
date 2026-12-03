@@ -1,14 +1,17 @@
 'use client'
 
+import type { ReactNode } from 'react'
+
 interface Props {
   title?: string
+  right?: ReactNode
 }
 
 // Bandeau fixe affiché en permanence tout en haut de l'application,
 // quelle que soit la page. Hauteur totale = 100px (pt-6 + h-16 + pb-3),
 // à garder synchronisée avec pt-[100px] dans page.tsx et top-[100px]
 // du sticky header interne à ArtistTab (vues albums/songs).
-export default function TopBar({ title }: Props) {
+export default function TopBar({ title, right }: Props) {
   return (
     <div className="fixed top-0 left-0 right-0 z-40 bg-bg h-[60px]">
       <div className="max-w-lg mx-auto h-full flex items-center justify-between gap-3 px-4">
@@ -19,6 +22,7 @@ export default function TopBar({ title }: Props) {
         {title && (
           <span className="font-display font-semibold text-text text-sm truncate">{title}</span>
         )}
+        {right}
       </div>
     </div>
   )
