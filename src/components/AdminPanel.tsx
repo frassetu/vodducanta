@@ -7,6 +7,7 @@ import { sanitizeSearch } from '@/lib/format'
 import { invalidateSongs, getAllSongs } from '@/lib/songs'
 import TopBar from './TopBar'
 import VerifiedBadge from './VerifiedBadge'
+import InstrumentalMark from './InstrumentalMark'
 import SongFlags from './SongFlags'
 
 interface Props {
@@ -934,7 +935,8 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
                         </button>
                         <div className="flex-1 min-w-0">
                           <p className="text-text text-sm font-medium flex items-center gap-1.5 min-w-0">
-                            <span className="truncate">{song.titre}{song.instrumentale ? ' 🎼' : ''}</span>
+                            <span className="truncate">{song.titre}</span>
+                            {song.instrumentale && <InstrumentalMark />}
                             {song.verifiee && !song.instrumentale && <VerifiedBadge className="w-4 h-4" />}
                           </p>
                           <p className="text-muted text-xs truncate">{song.artiste}{song.album ? ` · ${song.album}` : ''}</p>

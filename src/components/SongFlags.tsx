@@ -1,6 +1,7 @@
 'use client'
 
 import VerifiedBadge from './VerifiedBadge'
+import InstrumentalMark from './InstrumentalMark'
 
 // Deux cases à cocher réservées à l'administrateur (formulaires d'ajout et de modification) :
 // « Instrumentali » (pas de paroles, la chanson affiche 🎼) et « Verificata » (badge bleu, visible seulement de l'admin).
@@ -20,7 +21,7 @@ export default function SongFlags({ instrumentale, verifiee, onChange }: Props) 
           onChange={(e) => onChange({ instrumentale: e.target.checked, verifiee: e.target.checked ? false : verifiee })}
           className="w-4 h-4 accent-accent"
         />
-        <span className="text-text text-sm">🎼 Instrumentali</span>
+        <span className="text-text text-sm flex items-center gap-2">Instrumentali <InstrumentalMark className="w-4 h-4" /></span>
       </label>
       {!instrumentale && (
         <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card border border-border cursor-pointer">

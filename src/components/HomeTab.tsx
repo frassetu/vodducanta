@@ -6,13 +6,14 @@ import SongCard from './SongCard'
 import { useSongsVersion } from '@/hooks/useSongsVersion'
 
 interface Props {
+  isAdmin?: boolean
   favorites: number[]
   onSelectSong: (s: Song, playlist?: Song[]) => void
   onToggleFavorite: (id: number) => void
   onGoToSearch: () => void
 }
 
-export default function HomeTab({ favorites, onSelectSong, onToggleFavorite, onGoToSearch }: Props) {
+export default function HomeTab({ isAdmin, favorites, onSelectSong, onToggleFavorite, onGoToSearch }: Props) {
   const [recent, setRecent] = useState<Song[]>([])
   const [loading, setLoading] = useState(true)
   const songsVersion = useSongsVersion()
@@ -44,7 +45,7 @@ export default function HomeTab({ favorites, onSelectSong, onToggleFavorite, onG
   }
 
   return (
-    <div className="px-4 pb-4 max-w-lg mx-auto">
+    <div className="px-4 pb-32 max-w-lg mx-auto">
       {/* Barre de recherche figée sous le bandeau : elle reste en place quand on fait défiler les récents.
           Un appui ouvre directement la recherche avec le clavier. */}
       <div className="sticky top-[60px] z-30 bg-bg -mx-4 px-4 pt-2 pb-4">
@@ -74,6 +75,7 @@ export default function HomeTab({ favorites, onSelectSong, onToggleFavorite, onG
             ) : (
               recent.map(song => (
                 <SongCard
+ isAdmin={isAdmin}
                   key={song.id}
                   song={song}
                   isFavorite={favorites.includes(song.id)}

@@ -4,9 +4,11 @@ import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react'
 import { ChevronLeft, Heart, Music, Flag, Share2, Pencil, Trash2, Loader, Check } from 'lucide-react'
 import TopBar from './TopBar'
 import VerifiedBadge from './VerifiedBadge'
+import InstrumentalMark from './InstrumentalMark'
 import SongFlags from './SongFlags'
 import { Song, trackView } from '@/lib/supabase'
 import { findHighlightRanges } from '@/lib/format'
+import { invalidateSongs } from '@/lib/songs'
 
 
 interface Props {
@@ -208,6 +210,7 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
     setSaving(false)
     if (res.ok) {
       setCurrentSong({ ...currentSong, ...editForm, annee: editForm.annee ? parseInt(editForm.annee) : null, paroles: editForm.instrumentale ? null : (editForm.paroles || null), instrumentale: editForm.instrumentale, verifiee: editForm.instrumentale ? false : editForm.verifiee })
+      invalidateSongs()
       setModal(null)
     } else {
       const err = await res.json().catch(() => ({ error: 'Sbagliu' }))
@@ -268,7 +271,8 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
               <p className="text-text-muted text-xs truncate">{currentSong.artiste}</p>
             )}
             <div className="flex items-center gap-1.5 min-w-0">
-              <h1 className="text-text font-bold text-lg leading-tight truncate">{currentSong.titre}{currentSong.instrumentale ? ' 🎼' : ''}</h1>
+              <h1 className="text-text font-bold text-lg leading-tight truncate">{currentSong.titre}</h1>
+              {currentSong.instrumentale && <InstrumentalMark className="w-[18px] h-[18px]" />}
               {isAdmin && currentSong.verifiee && !currentSong.instrumentale && <VerifiedBadge className="w-[18px] h-[18px]" />}
             </div>
             <p className="text-text-muted text-xs truncate">
@@ -332,7 +336,7 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
 
         {currentSong.instrumentale ? (
           <div className="flex flex-col items-center justify-center text-center mt-20">
-            <span className="text-5xl mb-3">🎼</span>
+            <InstrumentalMark className="w-12 h-12 mb-3" />
             <p className="font-display font-semibold text-text text-lg">Instrumentali</p>
           </div>
         ) : currentSong.paroles ? (
