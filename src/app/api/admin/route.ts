@@ -32,7 +32,9 @@ export async function GET(req: NextRequest) {
       from += 1000
     }
     const artists = new Set(artistRows.map((r: any) => r.artiste)).size
-    return NextResponse.json({ total, withLyrics, artists })
+    const { count: verified } = await supabase.from('chansons').select('*', { count: 'exact', head: true }).eq('verifiee', true)
+    const { count: instrumental } = await supabase.from('chansons').select('*', { count: 'exact', head: true }).eq('instrumentale', true)
+    return NextResponse.json({ total, withLyrics, artists, verified: verified || 0, instrumental: instrumental || 0 })
   }
 
   if (action === 'missing-lyrics') {
