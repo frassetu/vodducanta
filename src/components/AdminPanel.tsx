@@ -614,7 +614,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
                     return acc
                   }, {})
                   return (
-                    <div className="relative pr-6 pb-10">
+                    <div className="relative pr-6 pb-32">
                       <p className="text-xs text-muted mb-3">{missingArtists.length} {missingArtists.length > 1 ? 'artisti' : 'artistu'} cù paroddi mancanti</p>
                       {missingArtists.length === 0 && (
                         <p className="text-center text-muted py-8">Tutti i paroddi sò cumpleti 🎉</p>
@@ -671,7 +671,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
                   }
                   const albums = Array.from(albumMap.entries()).sort(([a], [b]) => a.localeCompare(b))
                   return (
-                    <div className="space-y-2 pb-10">
+                    <div className="space-y-2 pb-32">
                       {albums.map(([album, count]) => (
                         <button key={album}
                           onClick={() => { setMissingSelectedAlbum(album || null); setMissingView('songs') }}
@@ -695,7 +695,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
                     .filter(s => s.artiste === missingSelectedArtist && (s.album || '') === (missingSelectedAlbum || ''))
                     .sort((a, b) => (a.numero || 999) - (b.numero || 999))
                   return (
-                    <div className="space-y-2 pb-10">
+                    <div className="space-y-2 pb-32">
                       {albumSongs.map(song => (
                         <div key={song.id} className="flex items-center gap-3 p-3 rounded-xl bg-card">
                           <div className="flex-1 min-w-0">
@@ -722,7 +722,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
 
 
         {tab === 'add' && (
-          <div className="pb-10">
+          <div className="pb-32">
             <div className="flex items-center gap-3 mb-5">
               <button onClick={() => { setTab('missing'); resetForm() }}
                 className="w-8 h-8 rounded-xl bg-card flex items-center justify-center flex-shrink-0">
@@ -845,7 +845,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
         )}
 
         {tab === 'browse' && (
-          <div className="pb-10">
+          <div className="pb-32">
             <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-card border border-border mb-4">
               <Search className="w-4 h-4 text-muted flex-shrink-0" />
               <input
@@ -935,7 +935,7 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
         )}
 
         {tab === 'import' && (
-          <div className="space-y-4 pb-10">
+          <div className="space-y-4 pb-32">
             <div className="p-3 rounded-xl bg-card border border-border space-y-2">
               <p className="text-text-muted text-xs">Sè u Google Sheet ùn hè più aghjurnatu (pà asempiu, dopu à un arrori di cunfigurazioni passatu), forzeti una risincrunizazioni cumpleta di tutti i canzoni versu u Sheet.</p>
               <button onClick={handleForceSync} disabled={forceSyncing}
