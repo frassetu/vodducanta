@@ -272,8 +272,7 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
             )}
             <div className="flex items-center gap-1.5 min-w-0">
               <h1 className="text-text font-bold text-lg leading-tight truncate">{currentSong.titre}</h1>
-              {currentSong.instrumentale && <InstrumentalMark className="w-[18px] h-[18px]" />}
-              {isAdmin && currentSong.verifiee && !currentSong.instrumentale && <VerifiedBadge className="w-[18px] h-[18px]" />}
+              {currentSong.verifiee && !currentSong.instrumentale && <VerifiedBadge className="w-[18px] h-[18px]" />}
             </div>
             <p className="text-text-muted text-xs truncate">
               {(currentSong as any).numero ? `N°${(currentSong as any).numero} · ` : ''}
@@ -288,6 +287,7 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
               {currentSong.annee ? ` · ${currentSong.annee}` : ''}
             </p>
           </div>
+          {currentSong.instrumentale && <InstrumentalMark className="w-5 h-5" />}
           <button onClick={onToggleFavorite} className="p-1 flex-shrink-0">
             <Heart className={`w-5 h-5 ${isFavorite ? 'text-red-500 fill-red-500' : 'text-muted'}`} />
           </button>

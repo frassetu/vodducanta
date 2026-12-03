@@ -49,8 +49,7 @@ export default function SongCard({ song, isFavorite, onSelect, onToggleFavorite,
       <div className="flex-1 min-w-0">
         <p className={`text-sm font-medium leading-snug flex items-center gap-1.5 min-w-0 ${hasContent(song) ? 'text-text' : 'text-muted italic'}`}>
           <span className="truncate">{song.titre}</span>
-          {song.instrumentale && <InstrumentalMark />}
-          {isAdmin && song.verifiee && !song.instrumentale && <VerifiedBadge className="w-4 h-4" />}
+          {song.verifiee && !song.instrumentale && <VerifiedBadge className="w-4 h-4" />}
         </p>
         <p className="text-muted text-xs truncate">
           {subtitle || `${song.artiste}${song.album ? ` · ${song.album}` : ''}`}
@@ -59,6 +58,7 @@ export default function SongCard({ song, isFavorite, onSelect, onToggleFavorite,
       {rightLabel && (
         <span className="text-xs text-muted flex-shrink-0 whitespace-nowrap">{rightLabel}</span>
       )}
+      {song.instrumentale && <InstrumentalMark className="w-4 h-4" />}
       <button
         onClick={e => { e.stopPropagation(); onToggleFavorite() }}
         className="p-1 flex-shrink-0"
