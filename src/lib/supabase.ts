@@ -16,7 +16,13 @@ export type Song = {
   created_at: string
   paroles_updated_at?: string | null
   view_count?: number
+  instrumentale?: boolean
+  verifiee?: boolean
 }
+
+// Une chanson est « affichable » si elle a des paroles OU si c'est une instrumentale.
+export const hasContent = (s: Pick<Song, 'paroles' | 'instrumentale'>): boolean =>
+  !!s.instrumentale || !!(s.paroles && s.paroles.trim())
 
 // Track song views globally (shared across all users) via Supabase.
 // Requires the `view_count` column + `increment_view_count` function (see README / SQL setup).

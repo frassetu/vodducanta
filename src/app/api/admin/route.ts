@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
   }
 
   if (action === 'missing-lyrics') {
-    const { data } = await supabase.from('chansons').select('id,artiste,album,titre,numero,annee,paroles').or('paroles.is.null,paroles.eq.')
+    const { data } = await supabase.from('chansons').select('id,artiste,album,titre,numero,annee,paroles').or('paroles.is.null,paroles.eq.').eq('instrumentale', false)
     if (!data) return NextResponse.json([])
     return NextResponse.json(data)
   }

@@ -21,6 +21,8 @@ export async function pushUpsertToSheet(song: {
   annee?: number | null
   numero?: number | null
   paroles?: string | null
+  instrumentale?: boolean
+  verifiee?: boolean
 }) {
   await pushToSheet({ action: 'upsert', ...song })
 }

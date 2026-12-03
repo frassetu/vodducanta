@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Trophy } from 'lucide-react'
-import { supabase, Song } from '@/lib/supabase'
+import { supabase, Song, hasContent } from '@/lib/supabase'
 import SongCard from './SongCard'
 
 interface Props {
@@ -22,12 +22,11 @@ export default function Top100Tab({ favorites, onSelectSong, onToggleFavorite }:
         .from('chansons')
         .select('*')
         .gt('view_count', 0)
-        .not('paroles', 'is', null)
-        .neq('paroles', '')
+        .or('instrumentale.eq.true,paroles.not.is.null')
         .order('view_count', { ascending: false })
-        .limit(100)
+        .limit(150)
       if (data) {
-        setSongs(data.map(song => ({ song, count: song.view_count || 0 })))
+        setSongs(data.filter(hasContent).slice(0, 100).map(song => ({ song, count: song.view_count || 0 })))
       }
       setLoading(false)
     }

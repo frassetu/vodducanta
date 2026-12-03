@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, Fragment, type ReactNode } from 'react'
 import { ChevronLeft, Heart, Music, Flag, Share2, Pencil, Trash2, Loader, Check } from 'lucide-react'
 import TopBar from './TopBar'
+import VerifiedBadge from './VerifiedBadge'
+import SongFlags from './SongFlags'
 import { Song, trackView } from '@/lib/supabase'
 import { findHighlightRanges } from '@/lib/format'
 
@@ -96,6 +98,8 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
     annee: song.annee?.toString() || '',
     numero: (song as any).numero?.toString() || '',
     paroles: song.paroles || '',
+    instrumentale: !!song.instrumentale,
+    verifiee: !!song.verifiee,
   })
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -117,6 +121,8 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
       annee: song.annee?.toString() || '',
       numero: (song as any).numero?.toString() || '',
       paroles: song.paroles || '',
+      instrumentale: !!song.instrumentale,
+      verifiee: !!song.verifiee,
     })
   }, [song])
 
@@ -194,12 +200,14 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
         titre: editForm.titre.trim(),
         annee: editForm.annee ? parseInt(editForm.annee) : null,
         numero: editForm.numero ? parseInt(editForm.numero) : null,
-        paroles: editForm.paroles.trim() || null,
+        paroles: editForm.instrumentale ? null : (editForm.paroles.trim() || null),
+        instrumentale: editForm.instrumentale,
+        verifiee: editForm.instrumentale ? false : editForm.verifiee,
       }),
     })
     setSaving(false)
     if (res.ok) {
-      setCurrentSong({ ...currentSong, ...editForm, annee: editForm.annee ? parseInt(editForm.annee) : null, paroles: editForm.paroles || null })
+      setCurrentSong({ ...currentSong, ...editForm, annee: editForm.annee ? parseInt(editForm.annee) : null, paroles: editForm.instrumentale ? null : (editForm.paroles || null), instrumentale: editForm.instrumentale, verifiee: editForm.instrumentale ? false : editForm.verifiee })
       setModal(null)
     } else {
       const err = await res.json().catch(() => ({ error: 'Sbagliu' }))
@@ -259,7 +267,10 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
             ) : (
               <p className="text-text-muted text-xs truncate">{currentSong.artiste}</p>
             )}
-            <h1 className="text-text font-bold text-lg leading-tight truncate">{currentSong.titre}</h1>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h1 className="text-text font-bold text-lg leading-tight truncate">{currentSong.titre}{currentSong.instrumentale ? ' 🎼' : ''}</h1>
+              {isAdmin && currentSong.verifiee && !currentSong.instrumentale && <VerifiedBadge className="w-[18px] h-[18px]" />}
+            </div>
             <p className="text-text-muted text-xs truncate">
               {(currentSong as any).numero ? `N°${(currentSong as any).numero} · ` : ''}
               {currentSong.album && onGoToAlbum ? (
@@ -319,7 +330,12 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
           )}
         </div>
 
-        {currentSong.paroles ? (
+        {currentSong.instrumentale ? (
+          <div className="flex flex-col items-center justify-center text-center mt-20">
+            <span className="text-5xl mb-3">🎼</span>
+            <p className="font-display font-semibold text-text text-lg">Instrumentali</p>
+          </div>
+        ) : currentSong.paroles ? (
           <div className="text-text" style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}>
             {renderParoles(currentSong.paroles, highlightQuery)}
           </div>
@@ -354,15 +370,22 @@ export default function SongDetail({ song, isFavorite, onToggleFavorite, onBack,
                       />
                     </div>
                   ))}
-                  <div>
-                    <label className="text-text-muted text-xs mb-1 block">Paroddi</label>
-                    <textarea
-                      value={editForm.paroles}
-                      onChange={e => setEditForm(f => ({ ...f, paroles: e.target.value }))}
-                      rows={10}
-                      className="w-full px-4 py-2.5 rounded-xl bg-card border border-border text-text text-sm outline-none placeholder:text-muted focus:border-accent resize-none"
-                    />
-                  </div>
+                  {!editForm.instrumentale && (
+                    <div>
+                      <label className="text-text-muted text-xs mb-1 block">Paroddi</label>
+                      <textarea
+                        value={editForm.paroles}
+                        onChange={e => setEditForm(f => ({ ...f, paroles: e.target.value }))}
+                        rows={10}
+                        className="w-full px-4 py-2.5 rounded-xl bg-card border border-border text-text text-sm outline-none placeholder:text-muted focus:border-accent resize-none"
+                      />
+                    </div>
+                  )}
+                  <SongFlags
+                    instrumentale={editForm.instrumentale}
+                    verifiee={editForm.verifiee}
+                    onChange={(v) => setEditForm(f => ({ ...f, ...v }))}
+                  />
                 </div>
                 {saveError && <p className="text-red-400 text-sm">{saveError}</p>}
                 <button

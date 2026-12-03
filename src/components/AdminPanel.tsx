@@ -6,6 +6,8 @@ import { supabase, Song } from '@/lib/supabase'
 import { sanitizeSearch } from '@/lib/format'
 import { invalidateSongs, getAllSongs } from '@/lib/songs'
 import TopBar from './TopBar'
+import VerifiedBadge from './VerifiedBadge'
+import SongFlags from './SongFlags'
 
 interface Props {
   isAdmin: boolean
@@ -38,7 +40,7 @@ type ImportStatus =
   | { state: 'done'; total_in_file: number; inserted: number; errors: string[] }
   | { state: 'error'; message: string }
 
-const emptyForm = { artiste: '', album: '', numero: '', titre: '', annee: '', paroles: '' }
+const emptyForm = { artiste: '', album: '', numero: '', titre: '', annee: '', paroles: '', instrumentale: false, verifiee: false }
 
 export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Props) {
   const [tab, setTab] = useState<AdminTab>('missing')
@@ -332,7 +334,9 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
         numero: form.numero ? parseInt(form.numero) : null,
         titre: form.titre.trim(),
         annee: form.annee ? parseInt(form.annee) : null,
-        paroles: form.paroles.trim() || null,
+        paroles: form.instrumentale ? null : (form.paroles.trim() || null),
+        instrumentale: form.instrumentale,
+        verifiee: form.instrumentale ? false : form.verifiee,
       }
       const res = await fetch('/api/admin', {
         method: 'POST',
@@ -371,7 +375,9 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
         annee: form.annee ? parseInt(form.annee) : null,
         // Les paroles ne s'appliquent qu'en ajout d'une seule chanson —
         // aucun sens de dupliquer le même texte sur plusieurs titres.
-        paroles: tracks.length === 1 ? (form.paroles.trim() || null) : null,
+        paroles: tracks.length === 1 && !form.instrumentale ? (form.paroles.trim() || null) : null,
+        instrumentale: tracks.length === 1 ? form.instrumentale : false,
+        verifiee: tracks.length === 1 && !form.instrumentale ? form.verifiee : false,
       }),
     })))
     setSaving(false)
@@ -408,6 +414,8 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
       titre: song.titre,
       annee: song.annee?.toString() || '',
       paroles: song.paroles || '',
+      instrumentale: !!song.instrumentale,
+      verifiee: !!song.verifiee,
     })
     setTab('add')
   }
@@ -822,12 +830,21 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
               )}
 
               {(editSong || tracks.length === 1) && (
-                <div>
-                  <label className="text-text-muted text-xs mb-1.5 block">Paroles</label>
-                  <textarea value={form.paroles} onChange={(e) => setForm((f) => ({ ...f, paroles: e.target.value }))}
-                    placeholder="Mittiti i paroddi quì…" rows={10}
-                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-text text-sm outline-none placeholder:text-muted focus:border-accent transition-colors resize-none" />
-                </div>
+                <>
+                  {!form.instrumentale && (
+                    <div>
+                      <label className="text-text-muted text-xs mb-1.5 block">Paroles</label>
+                      <textarea value={form.paroles} onChange={(e) => setForm((f) => ({ ...f, paroles: e.target.value }))}
+                        placeholder="Mittiti i paroddi quì…" rows={10}
+                        className="w-full px-4 py-3 rounded-xl bg-card border border-border text-text text-sm outline-none placeholder:text-muted focus:border-accent transition-colors resize-none" />
+                    </div>
+                  )}
+                  <SongFlags
+                    instrumentale={form.instrumentale}
+                    verifiee={form.verifiee}
+                    onChange={(v) => setForm((f) => ({ ...f, ...v }))}
+                  />
+                </>
               )}
             </div>
             {saveError && (
@@ -916,7 +933,10 @@ export default function AdminPanel({ isAdmin, onLogin, onLogout, onClose }: Prop
                           </div>
                         </button>
                         <div className="flex-1 min-w-0">
-                          <p className="text-text text-sm font-medium truncate">{song.titre}</p>
+                          <p className="text-text text-sm font-medium flex items-center gap-1.5 min-w-0">
+                            <span className="truncate">{song.titre}{song.instrumentale ? ' 🎼' : ''}</span>
+                            {song.verifiee && !song.instrumentale && <VerifiedBadge className="w-4 h-4" />}
+                          </p>
                           <p className="text-muted text-xs truncate">{song.artiste}{song.album ? ` · ${song.album}` : ''}</p>
                         </div>
                         <button onClick={() => startEdit(song)} className="p-1.5 flex-shrink-0">

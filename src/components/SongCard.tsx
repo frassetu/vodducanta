@@ -1,7 +1,7 @@
 'use client'
 
 import { Heart } from 'lucide-react'
-import { Song } from '@/lib/supabase'
+import { Song, hasContent } from '@/lib/supabase'
 import { getColor, getInitials } from '@/lib/format'
 
 interface Props {
@@ -44,8 +44,8 @@ export default function SongCard({ song, isFavorite, onSelect, onToggleFavorite,
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-medium truncate leading-snug ${song.paroles ? 'text-text' : 'text-muted italic'}`}>
-          {song.titre}
+        <p className={`text-sm font-medium truncate leading-snug ${hasContent(song) ? 'text-text' : 'text-muted italic'}`}>
+          {song.titre}{song.instrumentale ? ' 🎼' : ''}
         </p>
         <p className="text-muted text-xs truncate">
           {subtitle || `${song.artiste}${song.album ? ` · ${song.album}` : ''}`}

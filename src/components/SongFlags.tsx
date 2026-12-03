@@ -1,0 +1,38 @@
+'use client'
+
+import VerifiedBadge from './VerifiedBadge'
+
+// Deux cases à cocher réservées à l'administrateur (formulaires d'ajout et de modification) :
+// « Instrumentali » (pas de paroles, la chanson affiche 🎼) et « Verificata » (badge bleu, visible seulement de l'admin).
+interface Props {
+  instrumentale: boolean
+  verifiee: boolean
+  onChange: (next: { instrumentale: boolean; verifiee: boolean }) => void
+}
+
+export default function SongFlags({ instrumentale, verifiee, onChange }: Props) {
+  return (
+    <div className="space-y-2">
+      <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card border border-border cursor-pointer">
+        <input
+          type="checkbox"
+          checked={instrumentale}
+          onChange={(e) => onChange({ instrumentale: e.target.checked, verifiee: e.target.checked ? false : verifiee })}
+          className="w-4 h-4 accent-accent"
+        />
+        <span className="text-text text-sm">🎼 Instrumentali</span>
+      </label>
+      {!instrumentale && (
+        <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card border border-border cursor-pointer">
+          <input
+            type="checkbox"
+            checked={verifiee}
+            onChange={(e) => onChange({ instrumentale, verifiee: e.target.checked })}
+            className="w-4 h-4 accent-accent"
+          />
+          <span className="text-text text-sm flex items-center gap-2">Verificata <VerifiedBadge className="w-4 h-4" /></span>
+        </label>
+      )}
+    </div>
+  )
+}

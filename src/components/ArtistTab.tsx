@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { ChevronLeft, Music2 } from 'lucide-react'
-import { Song } from '@/lib/supabase'
+import { Song, hasContent } from '@/lib/supabase'
 import { getAllSongs } from '@/lib/songs'
 import { getColor, getInitials } from '@/lib/format'
 import { useEdgeSwipeBack } from '@/hooks/useEdgeSwipeBack'
@@ -44,7 +44,7 @@ export default function ArtistTab({ favorites, onSelectSong, onToggleFavorite, a
       setAllSongs(allData)
       const map = new Map<string, { count: number; albums: Set<string> }>()
       for (const s of allData) {
-        if (!s.paroles || !s.paroles.trim()) continue // masque les chansons sans paroles
+        if (!hasContent(s)) continue // masque les chansons sans paroles
         if (!map.has(s.artiste)) map.set(s.artiste, { count: 0, albums: new Set() })
         const entry = map.get(s.artiste)!
         entry.count++
@@ -107,7 +107,7 @@ export default function ArtistTab({ favorites, onSelectSong, onToggleFavorite, a
   }, {})
 
   const artistAlbums = selectedArtist
-    ? Array.from(new Set(allSongs.filter(s => s.artiste === selectedArtist && s.paroles && s.paroles.trim()).map(s => s.album)))
+    ? Array.from(new Set(allSongs.filter(s => s.artiste === selectedArtist && hasContent(s)).map(s => s.album)))
         .map(album => {
           const withYear = allSongs.find(s => s.artiste === selectedArtist && s.album === album && s.annee)
           return { album, annee: withYear?.annee || null }
@@ -116,7 +116,7 @@ export default function ArtistTab({ favorites, onSelectSong, onToggleFavorite, a
     : []
 
   const albumSongs = allSongs
-    .filter(s => s.artiste === selectedArtist && s.album === selectedAlbum && s.paroles && s.paroles.trim())
+    .filter(s => s.artiste === selectedArtist && s.album === selectedAlbum && hasContent(s))
     .sort((a, b) => (a.numero || 999) - (b.numero || 999))
 
   return (
@@ -219,7 +219,7 @@ export default function ArtistTab({ favorites, onSelectSong, onToggleFavorite, a
        {!loading && view === 'albums' && selectedArtist && (
           <div className="space-y-2">
             {artistAlbums.map(({ album, annee }) => {
-              const count = allSongs.filter(s => s.artiste === selectedArtist && s.album === album && s.paroles && s.paroles.trim()).length
+              const count = allSongs.filter(s => s.artiste === selectedArtist && s.album === album && hasContent(s)).length
               return (
                 <button key={album}
                   onClick={() => onArtistStateChange({ view: 'songs', selectedArtist, selectedAlbum: album })}
