@@ -23,8 +23,14 @@ export const metadata: Metadata = {
     title: 'Vogliu Cantà !',
   },
   icons: {
-    icon: '/icon-192.png',
-    apple: '/icon-192.png',
+    // Google exige un favicon carré dont la taille est un multiple de 48 px (48, 96, 144…).
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
   },
 }
 
@@ -46,7 +52,7 @@ export default function RootLayout({
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
         {/* Écrans de lancement iOS : évite le flash blanc/noir natif avant
             l'affichage du composant Splash, en montrant directement le même
